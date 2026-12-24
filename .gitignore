@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+.vite/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Generated SQLite databases
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+
+# Tests & Playwright
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+
+# Archives & temporary distribution folders
+*.zip
+/Architecture Explanation/
+/Database Design/
+
+# Operating system & local editor state
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Temporary files
+*.tmp
+*.temp
+
+# Private client evidence, raw assets, and SPM/PMI documents (kept locally only)
+Data/
+Docs/00 Additional Docs/
+Docs/02 Sprint Goal Worksheet/
+Docs/10 Sprint Schedule/
+Docs/11 Capacity and Resource Board/
+Docs/12 Daily Scrum Record/
+Docs/13 Developer Standup Record/
+Docs/14 Meeting Logs/
+Docs/16 SoS Board/
+Docs/18 Risk Worksheet/
+Docs/20 Burndown Chart/
+Docs/21 Velocity Chart/
+Docs/22 Weekly Status Report/
+Docs/24 Sprint Review/
+Docs/25 Sprint Retrospective/
+Docs/28 Client Evidence Log/
+Docs/*.docx
+Docs/*.xlsx
+Docs/*.pptx

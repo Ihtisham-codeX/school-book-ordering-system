@@ -1,0 +1,40 @@
+{
+  "name": "school-book-ordering-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Providers – School Book Ordering System (UET Lahore SPM Fall 2026)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,yellow \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run dev -w @the-providers/web",
+    "dev:api": "npm run dev -w @the-providers/api",
+    "build": "npm run build -w @the-providers/shared && npm run build -w @the-providers/web && npm run build -w @the-providers/api",
+    "start": "npm run start -w @the-providers/api",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,css,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,css,md,yml,yaml}\"",
+    "typecheck": "npm run typecheck -w @the-providers/shared && npm run typecheck -w @the-providers/api && npm run typecheck -w @the-providers/web",
+    "test": "npm run test -w @the-providers/shared && npm run test -w @the-providers/api && npm run test -w @the-providers/web",
+    "test:e2e": "playwright test",
+    "db:init": "npm run db:init -w @the-providers/api",
+    "db:seed": "npm run db:seed -w @the-providers/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.1",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0"
+  }
+}
