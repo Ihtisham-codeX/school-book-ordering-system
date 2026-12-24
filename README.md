@@ -8,12 +8,17 @@
 
 Instead of exchanging unstructured chat messages, customers (parents, students, and teachers) browse school books by publisher, class/grade, and category, manage a shopping cart, enter their delivery details, and generate a structured prefilled **WhatsApp** (`wa.me`) order message sent directly to The Providers' staff.
 
-## Project Status
+## Project Status & Development Coordination
 
 - **Requirements & Architecture:** Documented in `docs/architecture/` and `docs/architecture/openapi.yaml`.
 - **Database Design & Validation:** Standalone SQLite 3 schema, 74 seeded priced books, and query validation completed in `database/`.
-- **Application Foundation:** Scaffolded as an npm-workspaces TypeScript monorepo (`apps/web`, `apps/api`, `packages/shared`) with live SQLite health check and basic catalogue retrieval.
+- **Application Foundation:** Merged to `main` (`957f392`) as an npm-workspaces TypeScript monorepo (`apps/web`, `apps/api`, `packages/shared`) with live SQLite health check and basic catalogue retrieval.
 - **In Progress:** Full user story implementation (`US-01`–`US-14`), end-to-end QA verification, and production HTTPS deployment. **Not yet production-ready.**
+
+### Development Coordination
+
+> **[PROJECT_STATUS.md](PROJECT_STATUS.md) is the single shared coordination tracker for all team members.**  
+> Check it before starting work to view verified build/test status, individual story ownership, shared contract changes, known issues, technical dependencies (`D01`–`D10`), and daily developer updates.
 
 ## Technology Stack
 
@@ -64,7 +69,8 @@ See [docs/architecture/README.md](docs/architecture/README.md) for full architec
 ```bash
 git clone https://github.com/Ihtisham-codeX/school-book-ordering-system.git
 cd school-book-ordering-system
-git checkout setup/project-scaffold   # or main once merged
+git checkout main
+git pull origin main
 npm install
 npm run build -w @the-providers/shared
 ```
@@ -164,7 +170,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full details.
 - [Database Design](database/DATABASE_DESIGN.md)
 - [Data Dictionary](database/DATA_DICTIONARY.md)
 - [Data Gaps Report](database/DATA_GAPS.md)
-- [Weekend Handover Guide](WEEKEND_HANDOVER.md)
+- [Project Status & Development Coordination](PROJECT_STATUS.md)
 
 ## Known Issues & Pending Decisions
 
