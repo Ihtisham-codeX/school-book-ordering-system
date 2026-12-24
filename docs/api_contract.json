@@ -1,0 +1,151 @@
+{
+  "project": "The Providers - Book Ordering Website",
+  "baseUrl": "/api",
+  "endpoints": [
+    {
+      "name": "Get Books (List, Search, Filter, Sort)",
+      "method": "GET",
+      "path": "/books",
+      "queryParams": {
+        "q": "string (optional) - search by book title",
+        "publisher": "string (optional) - filter by publisher",
+        "class": "string (optional) - filter by class/grade",
+        "category": "string (optional) - filter by category",
+        "sort": "string (optional) - price_asc | price_desc | title_asc | title_desc"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "count": 1,
+          "books": [
+            {
+              "id": "bk-001",
+              "title": "Oxford New Syllabus Mathematics",
+              "publisher": "Oxford",
+              "edition": "7th Edition",
+              "class": "9",
+              "category": "Mathematics",
+              "price": 1250,
+              "coverUrl": "/images/books/bk-001.jpg",
+              "inStock": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Single Book Details",
+      "method": "GET",
+      "path": "/books/:id",
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "bk-001",
+          "title": "Oxford New Syllabus Mathematics",
+          "publisher": "Oxford",
+          "edition": "7th Edition",
+          "class": "9",
+          "category": "Mathematics",
+          "price": 1250,
+          "coverUrl": "/images/books/bk-001.jpg",
+          "inStock": true
+        }
+      },
+      "errorResponse": {
+        "status": 404,
+        "body": {
+          "error": "Book not found"
+        }
+      }
+    },
+    {
+      "name": "Get Filter Options",
+      "method": "GET",
+      "path": "/books/filters",
+      "response": {
+        "status": 200,
+        "body": {
+          "publishers": ["Oxford", "Punjab Textbook Board", "Cambridge"],
+          "classes": ["1", "2", "9", "10"],
+          "categories": ["Mathematics", "Science", "English"]
+        }
+      }
+    },
+    {
+      "name": "Calculate & Validate Cart Summary",
+      "method": "POST",
+      "path": "/cart/summary",
+      "requestBody": {
+        "items": [
+          {
+            "bookId": "bk-001",
+            "quantity": 2
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "bookId": "bk-001",
+              "title": "Oxford New Syllabus Mathematics",
+              "unitPrice": 1250,
+              "quantity": 2,
+              "lineTotal": 2500
+            }
+          ],
+          "grandTotal": 2500
+        }
+      }
+    },
+    {
+      "name": "Prepare WhatsApp Order",
+      "method": "POST",
+      "path": "/orders/whatsapp",
+      "requestBody": {
+        "customer": {
+          "name": "Ali Khan",
+          "phone": "03001234567",
+          "address": "House 12, Block B, Lahore"
+        },
+        "items": [
+          {
+            "bookId": "bk-001",
+            "quantity": 2
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "grandTotal": 2500,
+          "whatsappNumber": "923001234567",
+          "message": "Order from Ali Khan...",
+          "whatsappUrl": "https://wa.me/923001234567?text=Order%20from%20Ali%20Khan..."
+        }
+      },
+      "errorResponse": {
+        "status": 400,
+        "body": {
+          "error": "Cart is empty or customer details are missing"
+        }
+      }
+    },
+    {
+      "name": "Get Store Contact & Branding Info",
+      "method": "GET",
+      "path": "/config/contact",
+      "response": {
+        "status": 200,
+        "body": {
+          "storeName": "The Providers",
+          "whatsapp": "923001234567",
+          "phone": "+92 300 1234567",
+          "email": "info@theproviders.pk",
+          "city": "Lahore"
+        }
+      }
+    }
+  ]
+}
