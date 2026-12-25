@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import type { Book } from '@the-providers/shared';
+import type { Book, BookQueryParams, FilterOptionsResponse } from '@the-providers/shared';
 
 interface BookRow {
   id: string;
@@ -37,19 +37,52 @@ export class BooksRepository {
     return row.count;
   }
 
-  /**
-   * Basic catalogue retrieval for initial scaffold verification.
-   * TODO(US-02, US-03, US-04 – Sauban & Nashra): Add parameterized WHERE clauses for
-   * `q`, `publisher`, `class`, `category` and whitelisted `ORDER BY` sorting (see database/sample_queries.sql).
-   */
-  findAll(): Book[] {
+  findAll(query: BookQueryParams = {}): Book[] {
+    const sort = {
+      price_asc: 'price_pkr ASC',
+      price_desc: 'price_pkr DESC',
+      title_asc: 'title COLLATE NOCASE ASC',
+      title_desc: 'title COLLATE NOCASE DESC',
+    };
+    const order = query.sort ? sort[query.sort] + ', id' : 'id';
     const rows = this.db
       .prepare(
-        `SELECT id, title, author, publisher, edition, class_grade, category, price_pkr, cover_url, description
-         FROM books
-         ORDER BY id ASC`
+        `
+      SELECT * FROM books
+      WHERE instr(lower(title), lower(@q)) > 0
+        AND (@publisher = '' OR publisher = @publisher)
+        AND (@grade = '' OR class_grade = @grade)
+        AND (@category = '' OR category = @category)
+      ORDER BY ${order}
+    `
       )
-      .all() as BookRow[];
+      .all({
+        q: query.q ?? '',
+        publisher: query.publisher ?? '',
+        grade: query.class ?? '',
+        category: query.category ?? '',
+      }) as BookRow[];
+    return rows.map(mapBookRow);
+  }
+
+  filters(): FilterOptionsResponse {
+    const distinct = (column: 'publisher' | 'class_grade' | 'category') =>
+      this.db
+        .prepare(`SELECT DISTINCT ${column} FROM books ORDER BY ${column} COLLATE NOCASE`)
+        .pluck()
+        .all() as string[];
+    return {
+      publishers: distinct('publisher'),
+      classes: distinct('class_grade').sort((a, b) => a.localeCompare(b, 'en', { numeric: true })),
+      categories: distinct('category'),
+    };
+  }
+
+  findByIds(ids: string[]): Book[] {
+    if (!ids.length) return [];
+    const rows = this.db
+      .prepare(`SELECT * FROM books WHERE id IN (${ids.map(() => '?').join(',')})`)
+      .all(...ids) as BookRow[];
     return rows.map(mapBookRow);
   }
 }

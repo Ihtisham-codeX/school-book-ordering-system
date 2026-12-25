@@ -2,22 +2,21 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
 
-describe('@the-providers/web App scaffold', () => {
+describe('@the-providers/web App', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
-        if (url.endsWith('/health')) {
-          return new Response(
-            JSON.stringify({
-              status: 'ok',
-              database: 'connected',
-              bookCount: 1,
-              timestamp: '2026-12-24T00:00:00.000Z',
-            }),
-            { status: 200 }
-          );
+        if (url.endsWith('/books/filters')) {
+          return Response.json({
+            publishers: ['Aquiline Publications'],
+            classes: ['1'],
+            categories: ['Computer'],
+          });
+        }
+        if (url.endsWith('/config/contact')) {
+          return Response.json({ whatsapp: '923000000000' });
         }
         return new Response(
           JSON.stringify({

@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { ApiErrorResponse } from '@the-providers/shared';
 import { AppError } from './validate.js';
-import { env } from '../config/env.js';
 
 export function errorHandler(
   err: unknown,
@@ -18,11 +17,12 @@ export function errorHandler(
     return;
   }
 
-  if (env.NODE_ENV !== 'production') {
-    console.error('Unhandled error:', err);
-  } else {
-    console.error('Unhandled error:', (err as Error)?.message ?? 'Unknown error');
+  // JSON parser errors can carry the raw customer request body.
+  if (err instanceof SyntaxError && 'body' in err) {
+    res.status(400).json({ error: 'Invalid JSON', code: 'VALIDATION_ERROR' });
+    return;
   }
+  console.error('Unhandled error:', err instanceof Error ? err.name : 'Unknown error');
 
   const body: ApiErrorResponse = {
     error: 'Internal server error',

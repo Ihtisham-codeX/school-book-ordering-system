@@ -15,7 +15,15 @@ export const CartSummaryRequestSchema = z.object({
 
 export const CustomerDetailsSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name').max(100),
-  phone: z.string().trim().min(7, 'Please enter a valid phone number').max(20),
+  phone: z
+    .string()
+    .trim()
+    .min(7, 'Please enter a valid phone number')
+    .max(20)
+    .refine(
+      (value) => /^\+?[\d ()-]+$/.test(value) && value.replace(/\D/g, '').length >= 7,
+      'Enter a phone number with at least 7 digits'
+    ),
   address: z.string().trim().min(5, 'Please enter your delivery address').max(300),
 });
 

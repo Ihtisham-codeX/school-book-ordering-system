@@ -100,10 +100,11 @@ paths:
               properties:
                 items:
                   type: array
+                  maxItems: 100
                   items: { $ref: "#/components/schemas/CartItemInput" }
       responses:
         "200":
-          description: Validated cart summary
+          description: Validated cart summary. Missing books are omitted. Duplicate IDs are rejected.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CartSummary" }
@@ -126,10 +127,11 @@ paths:
                 items:
                   type: array
                   minItems: 1
+                  maxItems: 100
                   items: { $ref: "#/components/schemas/CartItemInput" }
       responses:
         "200":
-          description: Prefilled WhatsApp order payload
+          description: Prefilled WhatsApp order payload. Missing or duplicate book IDs are rejected.
           content:
             application/json:
               schema:
@@ -208,7 +210,11 @@ components:
       required: [name, phone, address]
       properties:
         name: { type: string, minLength: 2, maxLength: 100 }
-        phone: { type: string, minLength: 7, maxLength: 20 }
+        phone:
+          type: string
+          minLength: 7
+          maxLength: 20
+          description: At least seven digits with optional leading plus, spaces, parentheses and hyphens.
         address: { type: string, minLength: 5, maxLength: 300 }
 
     ErrorResponse:

@@ -7,7 +7,7 @@
 
 ## 1. Cart Data Structure & Persistence Strategy
 
-- **Client Cart State (`tp_cart_v1` in `localStorage`):**
+- **Client Cart State (`providers-cart` in `localStorage`):**
   ```ts
   interface CartItemState {
     bookId: string;
@@ -16,7 +16,7 @@
   ```
 - **Why store only `{ bookId, quantity }` in `localStorage`:**
   1. Preserves cart across accidental browser refreshes.
-  2. Prevents stale cached prices (`R06`): on load or cart change, `POST /api/cart/summary` fetches live integer PKR prices from SQLite. If a `bookId` is no longer in the catalogue, the server omits it and the UI notifies the customer.
+  2. Prevents stale cached prices (`R06`): when the drawer opens or its contents change, `POST /api/cart/summary` fetches live integer PKR prices from SQLite. If a `bookId` is no longer in the catalogue, the server omits it and the UI notifies the customer.
   3. **Zero PII** is ever stored in `localStorage` (`SRS §4`).
 
 ---
@@ -24,7 +24,7 @@
 ## 2. Cart State Transitions & Monetary Rules
 
 1. **Add to Cart (`US-06`):** 1 click adds `quantity: 1` (or increments existing item by `1`).
-2. **Increment / Decrement (`US-07`):** `+` increments up to `99`; `−` decrements; if quantity reaches `0`, the item is removed cleanly from state.
+2. **Increment / Decrement (`US-07`):** `+` increments up to `99`; `−` stops at one. Use Remove to delete a line.
 3. **Remove Item (`US-07`):** Explicit remove button deletes the key immediately.
 4. **Monetary Math (`US-08`):**
    - `lineTotal = unitPrice_pkr * quantity` (exact integer multiplication).
@@ -46,13 +46,13 @@ sequenceDiagram
     participant DB as SQLite (books)
 
     C->>UI: Click "Add to cart" or "+ / -"
-    UI->>Ctx: Dispatch ADD / SET_QTY (removes if qty <= 0)
+    UI->>Ctx: Dispatch ADD / SET_QTY or REMOVE
     Ctx->>Ctx: Save [{ bookId, quantity }] to localStorage
-    Ctx->>API: POST { items }
+    UI->>API: When open, POST { items }
     API->>DB: SELECT id, title, price_pkr WHERE id IN (...)
     DB-->>API: Authoritative PKR prices
-    API-->>Ctx: 200 { items (with lineTotal), grandTotal }
-    Ctx-->>UI: Render updated count, line totals, grand total
+    API-->>UI: 200 { items (with lineTotal), grandTotal }
+    UI-->>UI: Render updated count, line totals, grand total
 ```
 
 ### 3.2 Customer Validation & WhatsApp Order Initiation
@@ -87,7 +87,8 @@ sequenceDiagram
 
 - **Mechanism:** Simple click-to-chat deep link (`https://wa.me/<number>?text=<encodeURIComponent(message)>`). **No** WhatsApp Business API credentials, webhooks, or per-message fees are needed for V1.
 - **Number Formatting:** Stored in E.164 digits without `+` (e.g., `923324142051`).
-- **URL Length Guard:** `wa.me` links work reliably up to ~2,000–4,000 characters across mobile/desktop browsers. If a very large cart exceeds 1,800 encoded characters, the UI shows a "Copy Order Message & Open WhatsApp" fallback button.
+- **Long orders** use a copy button and a separate chat link when the full URL exceeds 1,800 characters. If clipboard access fails, select and copy the displayed message manually. Shorter orders also provide a link if the browser blocks the new tab.
+- **Price checks** run on each order request. Unknown or duplicate book IDs block the order. A changed grand total requires reopening the drawer for review.
 - **Honest State Model:**
   1. *Order Prepared* (API returned `whatsappUrl`) → Website state.
   2. *WhatsApp Opened* (`window.open` triggered) → Website state; **NOT** order completion (`FR-11`).

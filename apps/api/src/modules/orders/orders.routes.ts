@@ -1,21 +1,45 @@
 import { Router } from 'express';
-import { WhatsAppOrderRequestSchema } from '@the-providers/shared';
 import { validateBody } from '../../middleware/validate.js';
 
-/**
- * WhatsApp order preparation routes.
- * TODO(US-11 – Sauban): Validate cart items against SQLite prices, format structured
- * WhatsApp order message, and return `https://wa.me/<number>?text=...`.
- * PRIVACY RULE (SRS §4): Never log or persist customer name, phone, or address.
- */
-export function createOrdersRouter(): Router {
+import type Database from 'better-sqlite3';
+import { summarize } from '../cart/summary.js';
+import { env } from '../../config/env.js';
+import {
+  WhatsAppOrderRequestSchema,
+  ORDER_NOTICES,
+  type WhatsAppOrderRequest,
+  type WhatsAppOrderResponse,
+} from '@the-providers/shared';
+
+export function createOrdersRouter(getDatabase: () => Database.Database): Router {
   const router = Router();
 
-  router.post('/whatsapp', validateBody(WhatsAppOrderRequestSchema), (_req, res) => {
-    res.status(501).json({
-      error: 'POST /api/orders/whatsapp is scaffolded and pending US-11 implementation.',
-      code: 'NOT_IMPLEMENTED',
-    });
+  router.post('/whatsapp', validateBody(WhatsAppOrderRequestSchema), (req, res) => {
+    const { customer, items }: WhatsAppOrderRequest = req.body;
+    const summary = summarize(getDatabase(), items, true);
+    const message = [
+      'Book order for ' + env.STORE_NAME,
+      'Name: ' + customer.name,
+      'Phone: ' + customer.phone,
+      'Delivery address: ' + customer.address,
+      '',
+      ...summary.items.map(
+        (line) =>
+          `${line.title} (${line.bookId}) — ${line.quantity} x Rs ${line.unitPrice} = Rs ${line.lineTotal}`
+      ),
+      `Grand total: Rs ${summary.grandTotal}`,
+      '',
+      ORDER_NOTICES.PRICE_DISCLAIMER,
+      ORDER_NOTICES.ADVANCE_PAYMENT,
+    ].join('\n');
+    const whatsappNumber = env.STORE_WHATSAPP;
+    const result: WhatsAppOrderResponse = {
+      grandTotal: summary.grandTotal,
+      message,
+      whatsappNumber,
+      whatsappUrl: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`,
+    };
+    res.set('Cache-Control', 'no-store').json(result);
   });
 
   return router;

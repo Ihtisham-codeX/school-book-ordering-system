@@ -44,8 +44,8 @@ export function createApp(getDatabase: () => Database.Database = getDb) {
   });
 
   app.use('/api/books', createBooksRouter(getDatabase));
-  app.use('/api/cart', createCartRouter());
-  app.use('/api/orders', createOrdersRouter());
+  app.use('/api/cart', createCartRouter(getDatabase));
+  app.use('/api/orders', createOrdersRouter(getDatabase));
   app.use('/api/config', createContactRouter());
 
   app.use('/api', (_req, res) => {

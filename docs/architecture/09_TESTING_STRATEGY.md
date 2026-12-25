@@ -18,9 +18,21 @@
 
 ---
 
-## 2. Story-Linked Test Coverage
+## Current automated coverage
 
-- **US-01–US-05 (`TC-01-01` to `TC-05-06`):** Automates all 32 positive, negative, and integration cases from `Test and Demo Record.xlsx` (including missing cover fallback `TC-01-04`, API down `TC-01-05`, case-insensitive search `TC-02-03`, combined filters `TC-03-04`, equal-price stable sort `TC-04-06`, invalid ID 404 `TC-05-04`, missing edition `TC-05-05`).
+Run `npm run build -w @the-providers/shared` followed by `npm test` from the repository root.
+
+- `apps/web/tests/App.test.tsx` and `Storefront.test.tsx` cover catalogue loading, URL controls and reset, detail navigation, enquiry destination, validation, transient customer data, quantity updates, removal, unavailable books, changed totals, retry and long orders. The tests mock WhatsApp navigation.
+- `apps/api/tests/api.test.ts` uses a temporary seeded SQLite database for catalogue queries, all four sort orders, cart pricing, validation, message contents and URL encoding.
+- `packages/shared/tests/schemas.test.ts` covers query, price and request schemas.
+
+`e2e/storefront.spec.ts` runs the search, sort, cart and checkout journey at 375 px and 1366 px. It intercepts WhatsApp requests and checks the generated URL. With the seeded app running, use `npm run test:e2e`. Set `PLAYWRIGHT_BASE_URL` to target a different local server and `PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome.
+
+Real WhatsApp handoff and other browsers remain manual or planned checks. Use test data and stop before sending.
+
+## 2. Planned Story-Linked Test Coverage
+
+- **US-01–US-05 (`TC-01-01` to `TC-05-06`):** Target all 32 positive, negative, and integration cases from `Test and Demo Record.xlsx` (including missing cover fallback `TC-01-04`, API down `TC-01-05`, case-insensitive search `TC-02-03`, combined filters `TC-03-04`, equal-price stable sort `TC-04-06`, invalid ID 404 `TC-05-04`, missing edition `TC-05-05`).
 - **US-06–US-08 (`TC-06-PV` to `TC-08-PV`):** Expand planned placeholders into concrete automated tests for 1-click add, increment/decrement/zero-remove, and server-verified PKR line/grand totals.
 - **US-09–US-14 (Sprint 3):** Add tests for empty-cart block, missing-field errors, `wa.me` URL encoding, *"Press send in WhatsApp..."* + *"No COD"* notices, contact info visibility, and floating WhatsApp button.
 
