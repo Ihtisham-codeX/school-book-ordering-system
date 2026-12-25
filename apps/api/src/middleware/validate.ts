@@ -52,3 +52,23 @@ export function validateBody(schema: ZodTypeAny) {
     next();
   };
 }
+
+export function validateParams(schema: ZodTypeAny) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.params);
+    if (!result.success) {
+      const payload: ApiErrorResponse = {
+        error: 'Invalid path parameters',
+        code: 'VALIDATION_ERROR',
+        details: result.error.issues.map((issue) => ({
+          field: issue.path.join('.') || 'params',
+          message: issue.message,
+        })),
+      };
+      res.status(400).json(payload);
+      return;
+    }
+    req.params = result.data as Record<string, string>;
+    next();
+  };
+}

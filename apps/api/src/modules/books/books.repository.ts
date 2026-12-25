@@ -78,6 +78,17 @@ export class BooksRepository {
     };
   }
 
+  findById(id: string): Book | null {
+    const row = this.db
+      .prepare(
+        `SELECT id, title, author, publisher, edition, class_grade, category, price_pkr, cover_url, description
+         FROM books
+         WHERE id = ?`
+      )
+      .get(id) as BookRow | undefined;
+    return row ? mapBookRow(row) : null;
+  }
+
   findByIds(ids: string[]): Book[] {
     if (!ids.length) return [];
     const rows = this.db

@@ -4,12 +4,18 @@ import type { Book } from '@the-providers/shared';
 import { BookCover, formatPrice } from '../catalogue/CataloguePage';
 import { LoadingPage } from '../../components/common/LoadingPage';
 import { AddToCartButton } from '../cart/AddToCartButton';
-import { apiClient } from '../../services/apiClient';
+import { apiClient, ApiHttpError } from '../../services/apiClient';
 
-// Uses the full list until GET /api/books/:id stops returning 501
-async function fetchBookById(id: string | undefined) {
-  const data = await apiClient.getBooks();
-  return data.books.find((book) => book.id === id) ?? null;
+async function fetchBookById(id: string | undefined): Promise<Book | null> {
+  if (!id) return null;
+  try {
+    return await apiClient.getBookById(id);
+  } catch (err) {
+    if (err instanceof ApiHttpError && (err.status === 404 || err.status === 400)) {
+      return null;
+    }
+    throw err;
+  }
 }
 
 function useBookDetails(id: string | undefined) {

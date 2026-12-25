@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
-import { apiClient } from '../src/services/apiClient';
+import { apiClient, ApiHttpError } from '../src/services/apiClient';
 
 const book = {
   id: 'math-1',
@@ -26,6 +26,7 @@ beforeEach(() => {
   localStorage.clear();
   window.history.replaceState({}, '', '/');
   vi.spyOn(apiClient, 'getBooks').mockResolvedValue({ books: [book], count: 1 });
+  vi.spyOn(apiClient, 'getBookById').mockResolvedValue(book);
   vi.spyOn(apiClient, 'getFilters').mockResolvedValue({
     publishers: [book.publisher],
     classes: ['1'],
@@ -82,6 +83,14 @@ it('keeps the selected class through book details and offers a separate enquiry 
   fireEvent.click(await screen.findByText('Back to all books'));
   await screen.findByText(book.title);
   expect(screen.getByLabelText('Class')).toHaveValue('1');
+});
+
+it('fetches book details via GET /api/books/:id and renders not-found on 404', async () => {
+  vi.mocked(apiClient.getBookById).mockRejectedValueOnce(new ApiHttpError(404, 'Book not found'));
+  window.history.replaceState({}, '', '/books/missing-book');
+  render(<App />);
+  expect(await screen.findByText('We couldn’t find that book')).toBeInTheDocument();
+  expect(apiClient.getBookById).toHaveBeenCalledWith('missing-book');
 });
 
 async function openCart() {

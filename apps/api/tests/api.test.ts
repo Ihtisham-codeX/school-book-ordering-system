@@ -54,6 +54,29 @@ describe('@the-providers/api catalogue & database integration', () => {
     expect(res.body.city).toBe('Lahore');
   });
 
+  it('GET /api/books/:id returns book details, handles missing optional fields, 404 and 400', async () => {
+    const res = await request(app).get('/api/books/ks-isl-1').expect(200);
+    expect(res.body).toEqual({
+      id: 'ks-isl-1',
+      title: 'نور اسلامیات جماعت اول',
+      author: 'Editorial Board',
+      publisher: "Kingstone Publisher's",
+      edition: null,
+      class: '1',
+      category: 'Islamiat',
+      price: 395,
+      coverUrl: null,
+      description: null,
+    });
+    expect(res.body).not.toHaveProperty('inStock');
+
+    const notFound = await request(app).get('/api/books/non-existent-book').expect(404);
+    expect(notFound.body.code).toBe('BOOK_NOT_FOUND');
+
+    const malformed = await request(app).get('/api/books/INVALID_ID!').expect(400);
+    expect(malformed.body.code).toBe('VALIDATION_ERROR');
+  });
+
   it('combines literal title searches with all filters and honours sort options', async () => {
     const { body: options } = await request(app).get('/api/books/filters').expect(200);
     const {
@@ -122,12 +145,47 @@ describe('@the-providers/api catalogue & database integration', () => {
       { items: [] },
       { items: [...items, ...items] },
       { items: [{ bookId: 'unknown', quantity: 1 }] },
+      { items: [{ bookId: book.id, quantity: -1 }] },
+      { items: [{ bookId: book.id, quantity: 1.5 }] },
+      { items: [{ bookId: book.id, quantity: 100 }] },
+      { items, customer: { ...customer, name: '' } },
       { items, customer: { ...customer, phone: 'invalid' } },
+      { items, customer: { ...customer, address: '' } },
     ]) {
       await request(app)
         .post('/api/orders/whatsapp')
         .send({ customer, ...invalid })
         .expect(400);
     }
+  });
+
+  it('handles empty/multi-item/unknown carts and Unicode Urdu titles in WhatsApp orders', async () => {
+    const emptySummary = await request(app).post('/api/cart/summary').send({ items: [] }).expect(200);
+    expect(emptySummary.body).toEqual({ items: [], grandTotal: 0 });
+
+    const multiSummary = await request(app)
+      .post('/api/cart/summary')
+      .send({
+        items: [
+          { bookId: 'aq-haf-01', quantity: 2 },
+          { bookId: 'aq-hc-01', quantity: 1 },
+          { bookId: 'non-existent', quantity: 3 },
+        ],
+      })
+      .expect(200);
+    expect(multiSummary.body.items).toHaveLength(2);
+    expect(multiSummary.body.grandTotal).toBe(400 * 2 + 400);
+
+    const urduOrder = await request(app)
+      .post('/api/orders/whatsapp')
+      .send({
+        customer: { name: 'Ali Khan', phone: '03001234567', address: 'Johar Town, Lahore' },
+        items: [{ bookId: 'aq-haf-01', quantity: 1 }],
+      })
+      .expect(200);
+    expect(urduOrder.body.message).toContain('حی علی الفلاح (اول)');
+    expect(new URL(urduOrder.body.whatsappUrl).searchParams.get('text')).toBe(
+      urduOrder.body.message
+    );
   });
 });
