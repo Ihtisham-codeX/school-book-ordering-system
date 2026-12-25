@@ -167,6 +167,10 @@ npm run dev
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full details.
 
+## AI-Assisted Development
+
+All team members using AI coding assistants (such as Antigravity, Claude Code, Codex, Cursor, or Copilot) **must** instruct their assistant to read [AGENTS.md](AGENTS.md) and [PROJECT_STATUS.md](PROJECT_STATUS.md) before making any changes. `AGENTS.md` defines the mandatory rules for contributor scope, shared contracts, privacy protection, testing, and Git safety.
+
 ## Important Business Constraints (Version 1)
 
 - **No Cash on Delivery (COD)** — advance online payment arranged directly on WhatsApp (`BR-1`, `BR-2`).
@@ -182,6 +186,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full details.
 - [Data Dictionary](database/DATA_DICTIONARY.md)
 - [Data Gaps Report](database/DATA_GAPS.md)
 - [Project Status & Development Coordination](PROJECT_STATUS.md)
+- [AI Development Instructions](AGENTS.md)
 
 ## Known Issues & Pending Decisions
 

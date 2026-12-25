@@ -25,7 +25,7 @@
 
 ### Local working tree
 
-The catalogue controls, cart pricing, customer form, order preparation and floating enquiry link are implemented locally. See [the test inventory](docs/architecture/09_TESTING_STRATEGY.md). Lint, type checking, the production build, 16 Vitest tests and two Playwright checks passed locally. Chrome ran the production storefront at 375 px and 1366 px with WhatsApp requests intercepted. Real-device handoff and other browsers remain pending. These changes have no recorded merge or individual attribution.
+The catalogue controls (`GET /api/books`, `GET /api/books/filters`), book details (`GET /api/books/:id`), cart pricing (`POST /api/cart/summary`), customer form, WhatsApp order preparation (`POST /api/orders/whatsapp`), and floating enquiry link are implemented locally. Type checking, ESLint, production build, and **19/19 Vitest tests** (`3` shared, `7` API/Supertest, `9` web/RTL) passed locally. Real-device WhatsApp handoff, non-Chromium browsers, and live dev-proxy/E2E re-runs remain pending.
 
 ### Verified Completed
 - **Technology Stack Locked:** React 18 + Vite 6 + TypeScript 5 + React Router v7 + CSS Custom Properties (`apps/web`); Node.js 24 LTS + Express 4 + TypeScript 5 + Zod + Helmet + `express-rate-limit` + `better-sqlite3` (`apps/api`); SQLite 3 (`database/`); shared contracts (`packages/shared`).
@@ -64,7 +64,7 @@ The catalogue controls, cart pricing, customer form, order preparation and float
 | Member | Role | Assigned Scope | Verified Evidence in Repository | Current Status |
 |---|---|---|---|---|
 | **Nashra Shakeel** | SM B & Backend Lead | `D02` SQLite schema approval, `US-03` filter logic (`/api/books/filters`), `D05` API contract ratification, Risk/Dependency logs | `docs/api_contract.json` baseline; Risk/Dependency logs in local `Docs/` | `schema.sql` ready for `D02` team ratification |
-| **Sauban Ahmad** | Backend & API Developer | `GET /api/books` search/filter/sort (`US-02`–`US-04`), `GET /api/books/:id` (`US-05`), `POST /api/cart/summary` (`US-08`), `POST /api/orders/whatsapp` (`US-11`), Supertest suite | Merged PR #1 (`957f392` from `setup/project-scaffold` `561d4b3`) | Local search, cart and order APIs ready for review. Detail API pending |
+| **Sauban Ahmad** | Backend & API Developer | `GET /api/books` search/filter/sort (`US-02`–`US-04`), `GET /api/books/:id` (`US-05`), `POST /api/cart/summary` (`US-08`), `POST /api/orders/whatsapp` (`US-11`), Supertest suite | Merged PR #1 (`957f392`), PR #2 (`92a61c7` search/cart/WhatsApp APIs), and local `GET /api/books/:id` + validation/test additions | Implemented locally and ready for review (uncommitted) |
 | **Umar Javed** | Chief SM & SoS Coordinator | SoS coordination, `SoS Board.xlsx`, `Integrated Status Tracker.xlsx`, dependency escalation; conditional Chatbot (`US-20` blocked on `D03`) | SoS logs & status trackers in local `Docs/` | Active coordination; `US-20` remains blocked |
 | **Muhammad Ihtisham** | Integration, QA & Deployment Lead | `D10` cross-team integration, Playwright E2E (`e2e/`), `Test and Demo Record.xlsx` execution, CI/CD & HTTPS deployment (`D06`) | Remote repo creation & structure commits (`55db0b6`, `9bb70b8`) | Deferred dev/E2E verification & `D06` setup pending |
 
@@ -78,13 +78,13 @@ The catalogue controls, cart pricing, customer form, order preparation and float
 | **US-02** | Search Books by Title | Team B (Sauban) / Team A (Ahmad) | `GET /api/books?q=` + `CataloguePage` | **Implemented locally** – Partial title search with a 250 ms debounce |
 | **US-03** | Filter Books (Publisher, Class, Category) | Team B (Nashra) / Team A (Ahmad) | `GET /api/books/filters` + `GET /api/books` | **Implemented locally** – Combined publisher, class and category filters with reset |
 | **US-04** | Sort Books (Price & Title A–Z/Z–A) | Team B (Sauban) / Team A (Ahmad) | `GET /api/books?sort=` + `CataloguePage` | **Implemented locally** – Ascending and descending price and title sorts |
-| **US-05** | View Book Details | Team A (Mah Gul) / Team B (Sauban) | `BookDetailPage` + `GET /api/books/:id` | **In Progress** – detail UI built (not yet pushed); reads from `GET /api/books` while `/:id` returns `501` |
+| **US-05** | View Book Details | Team A (Mah Gul) / Team B (Sauban) | `BookDetailPage` + `GET /api/books/:id` | **Implemented locally** – `GET /api/books/:id` (200/404/400) implemented and wired into `BookDetailPage.tsx`; DoD & E2E review pending |
 | **US-06** | Add Books to Cart | Team A (Ahmad) | `CartContext` | **In Progress** – add to cart built by Mah Gul (not yet pushed); confirm with Ahmad |
 | **US-07** | Manage Cart Items & Quantities | Team A (Ahmad) | `CartDrawer` | **In Progress** – quantity and remove controls built by Mah Gul (not yet pushed); confirm with Ahmad |
-| **US-08** | Calculate Cart Total (Integer PKR) | Team B (Sauban) / Team A (Ahmad) | `POST /api/cart/summary` | **Implemented locally** – Server-priced cart lines and totals |
+| **US-08** | Calculate Cart Total (Integer PKR) | Team B (Sauban) / Team A (Ahmad) | `POST /api/cart/summary` | **Implemented locally** – Server-priced cart lines and totals (`summary.ts`); Supertest & RTL verified |
 | **US-09** | Enter Customer Details (Transient) | Team A (Ahmad) | `CustomerForm` | **Implemented locally** – Transient name, phone and delivery address fields |
 | **US-10** | Validate Order Information | Team A / Team B | `WhatsAppOrderRequestSchema` | **Implemented locally** – Shared client and API validation, unavailable book handling |
-| **US-11** | Place Order Through WhatsApp | Team B (Sauban) / Team A (Ahmad) | `POST /api/orders/whatsapp` | **Implemented locally** – Repriced order, encoded link and long-message fallback |
+| **US-11** | Place Order Through WhatsApp | Team B (Sauban) / Team A (Ahmad) | `POST /api/orders/whatsapp` | **Implemented locally** – Repriced order, encoded `wa.me` URL (incl. Urdu/Unicode) and long-message fallback |
 | **US-12** | Display Payment & Ordering Notices | Team A (Ahmad) | `ORDER_NOTICES` in `@the-providers/shared` | **Implemented locally** – Payment, delivery and manual Send notices in the cart |
 | **US-13** | Display Client Contact Information | Team A / Team B | `ContactPage` + `GET /api/config/contact` | **In Progress** – Contact page built (not yet pushed); every-page display pending |
 | **US-14** | Quick WhatsApp Enquiry (Floating Button) | Team A | `FloatingWhatsApp` | **Implemented locally** – Site-wide enquiry link from contact configuration |
@@ -124,11 +124,11 @@ The catalogue controls, cart pricing, customer form, order preparation and float
 ### Active Known Issues
 | Issue ID | Area | Description | Owner | Status |
 |---|---|---|---|---|
-| **ISS-01** | `apps/api` | `/api/books/:id` returns `501 NOT_IMPLEMENTED`. | Sauban, Nashra | **Open** (detail page uses catalogue data) |
+| **ISS-01** | `apps/api` | `/api/books/:id` previously returned `501 NOT_IMPLEMENTED`. | Sauban, Nashra | **Resolved locally** (`GET /api/books/:id` implemented + wired in `BookDetailPage.tsx`; pending commit/PR) |
 | **ISS-02** | `database/` | `74` seeded records use unverified placeholder author `'Editorial Board'`; `34` books have `cover_url: null`; `aq-pri-urdu-5` has no confirmed PKR price. | Hajra, Nashra | **Open** (Logged in `database/DATA_GAPS.md`) |
 | **ISS-03** | `docs/api_contract.json` | Legacy contract still contains `inStock: true` (conflicts with `BR-8`) and placeholder phone/email values. | Nashra, Mah Gul | **Open** (Pending team agreement to update or archive) |
 | **ISS-04** | Verification | Vite dev proxy (`http://localhost:5173` → `/api`), `NODE_ENV=production db:seed` guard, and `format:check` were deferred. | Ihtisham | **Pending Verification** |
-| **ISS-05** | Setup (Windows, Node 24) | `better-sqlite3` `11.10.0` fails to install (no prebuilt binary). Installing `^12.2.0` in `apps/api` fixed it locally; not committed. | Sauban, Mah Gul | **Open** |
+| **ISS-05** | Setup (Windows, Node 24) | `better-sqlite3` `11.10.0` failed on Windows/Node 24. `^12.2.0` is now in `apps/api/package.json` and `package-lock.json` (PR #2); local `node_modules` should be synced via `npm ci` if still at `11.10.0`. | Sauban, Mah Gul | **Resolved in `package.json` / lockfile** |
 
 ### How Developers Report New Errors or Blockers
 Add a row to the table above (or open a GitHub Issue referencing the User Story ID) with:
@@ -161,4 +161,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed instructions.
 | `2026-12-25` | Sauban Ahmad | Team B | PR #1 (`957f392` ← `561d4b3`) | Merged monorepo scaffold (`apps/web`, `apps/api`, `packages/shared`), SQLite `database/` package, 40 cover assets, CI workflow, and docs into `main`. | Implement `US-02`, `US-04`, `US-05`, `US-08`, and `US-11` backend endpoints. | `D05` `inStock` ratification; `D01` missing metadata |
 | `2026-12-25` | Mah Gul Khan | Team A | `web-pages` (not yet pushed) | Catalogue grid, book details, cart panel, About, Contact, 404 and loading pages, meta tags, client card colours, mobile layout. Typecheck, lint, 1 existing web test and build passed on a test copy. | Minor changes, component tests, push and open PR | `ISS-05`; `501` endpoints (`ISS-01`) |
 | `2026-12-25` | Local workspace | A/B | Uncommitted | Catalogue search, filters, sort, checkout, WhatsApp enquiry, API and component tests | Device checks and review | D05 |
+| `2026-12-25` | Sauban Ahmad | Team B | `main` (ready for authorized direct push) | Implemented `GET /api/books/:id` (`validateParams`, `findById`, `getBookById`, 200/404/400), integrated `BookDetailPage.tsx` via `apiClient.getBookById`, verified & expanded Supertest coverage (`api.test.ts` 7/7) for existing `POST /api/cart/summary` & `POST /api/orders/whatsapp` endpoints, added RTL 404 test (`Storefront.test.tsx` 8/8), rebuilt `@the-providers/shared`, and replaced `ANTIGRAVITY_ARCHITECTURE_PROMPT.md` with `AGENTS.md` (including Mandatory Feature Branch Policy). Typecheck, lint, 19/19 Vitest tests, and build passed. | Verify remote CI run; resume feature-branch PR workflow for next tasks. | `D05` (`inStock`), `D01` metadata |
 | `YYYY-MM-DD` | *(Developer Name)* | *(A/B)* | *(branch / PR)* | *(Link actual commit/PR and test result)* | *(Next task)* | *(None / Dependency ID)* |
