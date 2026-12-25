@@ -1,90 +1,99 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BOOK_COVER_PLACEHOLDER_URL, type Book, type HealthResponse } from '@the-providers/shared';
+import { BOOK_COVER_PLACEHOLDER_URL, type Book } from '@the-providers/shared';
+import { LoadingPage } from '../../components/common/LoadingPage';
+import { AddToCartButton } from '../cart/AddToCartButton';
 import { apiClient } from '../../services/apiClient';
 
-/**
- * Catalogue page foundation (Team A: Mah Gul & Ahmad).
- * Proves live React -> Express -> SQLite connectivity.
- *
- * TODO(US-01): Style full hero & responsive grid matching prototype.
- * TODO(US-02): Implement SearchBar wired to GET /api/books?q=.
- * TODO(US-03): Implement FilterBar (Publisher, Class/Grade, Category) wired to GET /api/books/filters.
- * TODO(US-04): Implement SortSelect (Price asc/desc, Title A-Z/Z-A).
- * TODO(US-06): Wire "Add to cart" buttons to CartContext.
- */
-export function CataloguePage() {
-  const [books, setBooks] = useState<Book[]>([]);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export function formatPrice(price: number) {
+  return `Rs ${price.toLocaleString('en-US')}`;
+}
+
+export function getClassLabel(grade: string) {
+  return /^\d/.test(grade) ? `Class ${grade}` : grade;
+}
+
+export function showPlaceholderCover(e: SyntheticEvent<HTMLImageElement>) {
+  e.currentTarget.onerror = null;
+  e.currentTarget.src = BOOK_COVER_PLACEHOLDER_URL;
+}
+
+export function BookCover({ book }: { book: Book }) {
+  return (
+    <img
+      src={book.coverUrl ?? BOOK_COVER_PLACEHOLDER_URL}
+      alt=""
+      loading="lazy"
+      onError={showPlaceholderCover}
+    />
+  );
+}
+
+export function BookCard({ book }: { book: Book }) {
+  return (
+    <li className="book">
+      <Link to={`/books/${book.id}`}>
+        <span className="book-shelf">
+          <BookCover book={book} />
+        </span>
+        <h2>{book.title}</h2>
+      </Link>
+      <p className="meta">
+        {getClassLabel(book.class)}, {book.publisher}
+      </p>
+      <p className="price">{formatPrice(book.price)}</p>
+      <AddToCartButton bookId={book.id} title={book.title} />
+    </li>
+  );
+}
+
+function useCatalogueBooks() {
+  const [books, setBooks] = useState<Book[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    Promise.all([apiClient.getHealth(), apiClient.getBooks()])
-      .then(([healthData, booksData]) => {
-        if (!active) return;
-        setHealth(healthData);
-        setBooks(booksData.books);
-      })
-      .catch((err: unknown) => {
-        if (!active) return;
-        setError(err instanceof Error ? err.message : 'Failed to load catalogue');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+    apiClient
+      .getBooks()
+      .then((data) => setBooks(data.books))
+      .catch(() => setFailed(true));
   }, []);
 
+  return { books, failed };
+}
+
+function renderBookGrid(books: Book[] | null, failed: boolean) {
+  if (failed) {
+    return (
+      <p className="error-box" role="alert">
+        We couldn’t load the books. Refresh the page to try again.
+      </p>
+    );
+  }
+  if (!books) return <LoadingPage message="Loading books…" />;
+  if (books.length === 0) return <p>No books found.</p>;
+
   return (
-    <section aria-labelledby="catalogue-heading">
-      <div className="scaffold-banner">
-        <h1 id="catalogue-heading">Book Catalogue Foundation</h1>
-        <p>
-          API Status:{' '}
-          {health ? `${health.status} (SQLite: ${health.database}, ${health.bookCount} books)` : 'Checking...'}
-        </p>
-        <p className="meta">
-          Module boundaries ready for Search (US-02), Filters (US-03), Sorting (US-04), and Cart (US-06).
-        </p>
+    <ul className="grid">
+      {books.map((book) => (
+        <BookCard key={book.id} book={book} />
+      ))}
+    </ul>
+  );
+}
+
+export function CataloguePage() {
+  const { books, failed } = useCatalogueBooks();
+
+  return (
+    <>
+      <div className="intro">
+        <h1>School books, delivered in Lahore</h1>
+        <p>Pick your books here, then send us the order on WhatsApp.</p>
       </div>
 
-      {loading && <p>Loading catalogue from SQLite...</p>}
-      {error && (
-        <div className="error-box" role="alert">
-          {error}
-        </div>
-      )}
+      {/* Search, filters and sort go here */}
 
-      {!loading && !error && (
-        <div className="grid">
-          {books.slice(0, 12).map((book) => (
-            <article className="card" key={book.id}>
-              <img
-                src={book.coverUrl ?? BOOK_COVER_PLACEHOLDER_URL}
-                alt={`${book.title} cover`}
-                loading="lazy"
-                onError={(e) => {
-                  if (e.currentTarget.src !== window.location.origin + BOOK_COVER_PLACEHOLDER_URL) {
-                    e.currentTarget.src = BOOK_COVER_PLACEHOLDER_URL;
-                  }
-                }}
-              />
-              <h3>
-                <Link to={`/books/${book.id}`}>{book.title}</Link>
-              </h3>
-              <div className="meta">
-                {book.publisher} · Class {book.class} · {book.category}
-              </div>
-              <div className="price">Rs {book.price.toLocaleString('en-US')}</div>
-            </article>
-          ))}
-        </div>
-      )}
-    </section>
+      {renderBookGrid(books, failed)}
+    </>
   );
 }

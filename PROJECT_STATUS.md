@@ -50,7 +50,7 @@
 
 | Member | Role | Assigned Scope | Verified Evidence in Repository | Current Status |
 |---|---|---|---|---|
-| **Mah Gul Khan** | SM A & Frontend Lead | `US-01` catalogue grid, `US-05` book detail page, prototype CSS continuity, component tests | Sprint 1 HTML prototype baseline (`The Providers – A Book Delivery.html`) | Scaffold ready; story branches pending |
+| **Mah Gul Khan** | SM A & Frontend Lead | `US-01` catalogue grid, `US-05` book detail page, prototype CSS continuity, component tests | Sprint 1 HTML prototype baseline (`The Providers – A Book Delivery.html`) | Frontend built locally on `web-pages`; not yet pushed; new component tests pending |
 | **Muhammad Ahmad Cheema** | Frontend Developer | `US-02`–`US-04` search/filter/sort UI, `US-06`–`US-07` cart UI, `US-09`–`US-14` form, notices, WhatsApp redirect & contact | Sprint 1 HTML prototype baseline (`The Providers – A Book Delivery.html`) | Scaffold ready; story branches pending |
 | **Hajra Masood** | Client Liaison | `D01` missing catalogue metadata, `DATA_GAPS.md` client follow-ups, `D03`/`D06`/`R09` written client decisions, UAT | Client assets & price lists in `Data/` (19 Dec 2026) | `D01` partially complete; open client confirmations logged |
 | **Areeba Khalid** | Documentation & Trello | Traceability updates, Trello board sync, `Evidence Pack Index.xlsx` | SPM/SRS/User Stories baseline documentation in local `Docs/` | Documentation baseline complete; ongoing sprint sync |
@@ -70,19 +70,19 @@
 
 | Story ID | Title | Owning Team / Lead | Architecture / API Mapping | Current Status |
 |---|---|---|---|---|
-| **US-01** | Browse Book Catalogue | Team A (Mah Gul) / Team B | `CataloguePage` + `GET /api/books` | **Scaffolded / In Progress** (basic DB retrieval live; full grid UI pending) |
+| **US-01** | Browse Book Catalogue | Team A (Mah Gul) / Team B | `CataloguePage` + `GET /api/books` | **In Progress** – grid UI built on `web-pages` (not yet pushed) |
 | **US-02** | Search Books by Title | Team B (Sauban) / Team A (Ahmad) | `GET /api/books?q=` + `SearchBar` | **Scaffolded / In Progress** (query params validated; SQL `LIKE` & UI pending) |
 | **US-03** | Filter Books (Publisher, Class, Category) | Team B (Nashra) / Team A (Ahmad) | `GET /api/books/filters` + `GET /api/books` | **Scaffolded** (`501` stub on `/filters`; UI pending) |
 | **US-04** | Sort Books (Price & Title A–Z/Z–A) | Team B (Sauban) / Team A (Ahmad) | `GET /api/books?sort=` + `SortSelect` | **Scaffolded** (`SortOptionSchema` ready; SQL `ORDER BY` & UI pending) |
-| **US-05** | View Book Details | Team A (Mah Gul) / Team B (Sauban) | `BookDetailPage` + `GET /api/books/:id` | **Scaffolded** (`501` stub + route placeholder) |
-| **US-06** | Add Books to Cart | Team A (Ahmad) | `CartContext` | **Planned / Placeholder** |
-| **US-07** | Manage Cart Items & Quantities | Team A (Ahmad) | `CartDrawer` | **Planned / Placeholder** |
-| **US-08** | Calculate Cart Total (Integer PKR) | Team B (Sauban) / Team A (Ahmad) | `POST /api/cart/summary` | **Scaffolded** (`501` stub; schema ready) |
+| **US-05** | View Book Details | Team A (Mah Gul) / Team B (Sauban) | `BookDetailPage` + `GET /api/books/:id` | **In Progress** – detail UI built (not yet pushed); reads from `GET /api/books` while `/:id` returns `501` |
+| **US-06** | Add Books to Cart | Team A (Ahmad) | `CartContext` | **In Progress** – add to cart built by Mah Gul (not yet pushed); confirm with Ahmad |
+| **US-07** | Manage Cart Items & Quantities | Team A (Ahmad) | `CartDrawer` | **In Progress** – quantity and remove controls built by Mah Gul (not yet pushed); confirm with Ahmad |
+| **US-08** | Calculate Cart Total (Integer PKR) | Team B (Sauban) / Team A (Ahmad) | `POST /api/cart/summary` | **Scaffolded** (`501` stub); UI total calculated in browser for now (not yet pushed) |
 | **US-09** | Enter Customer Details (Transient) | Team A (Ahmad) | `CustomerForm` | **Not Started** |
 | **US-10** | Validate Order Information | Team A / Team B | `WhatsAppOrderRequestSchema` | **Schema Ready** (API validation wired; UI form pending) |
 | **US-11** | Place Order Through WhatsApp | Team B (Sauban) / Team A (Ahmad) | `POST /api/orders/whatsapp` | **Scaffolded** (`501` stub; schema ready) |
-| **US-12** | Display Payment & Ordering Notices | Team A (Ahmad) | `ORDER_NOTICES` in `@the-providers/shared` | **Constants Ready** (UI placement pending) |
-| **US-13** | Display Client Contact Information | Team A / Team B | `ContactPage` + `GET /api/config/contact` | **Scaffolded** (API live; footer/every-page styling pending) |
+| **US-12** | Display Payment & Ordering Notices | Team A (Ahmad) | `ORDER_NOTICES` in `@the-providers/shared` | **In Progress** – advance payment notice shown in cart (not yet pushed); other placement pending |
+| **US-13** | Display Client Contact Information | Team A / Team B | `ContactPage` + `GET /api/config/contact` | **In Progress** – Contact page built (not yet pushed); every-page display pending |
 | **US-14** | Quick WhatsApp Enquiry (Floating Button) | Team A | `FloatingWhatsApp` | **Not Started** |
 | **US-15–17** | Manual Review, Payment Check & Dispatch | Client Staff | Off-website WhatsApp workflow | **Manual Business Process** |
 | **US-18** | Order Through Email | Optional | — | **Excluded from V1 Baseline** (`PENDING CONFIRMATION`) |
@@ -123,6 +123,7 @@
 | **ISS-02** | `database/` | `74` seeded records use unverified placeholder author `'Editorial Board'`; `34` books have `cover_url: null`; `aq-pri-urdu-5` has no confirmed PKR price. | Hajra, Nashra | **Open** (Logged in `database/DATA_GAPS.md`) |
 | **ISS-03** | `docs/api_contract.json` | Legacy contract still contains `inStock: true` (conflicts with `BR-8`) and placeholder phone/email values. | Nashra, Mah Gul | **Open** (Pending team agreement to update or archive) |
 | **ISS-04** | Verification | Vite dev proxy (`http://localhost:5173` → `/api`), `NODE_ENV=production db:seed` guard, `format:check`, and Playwright E2E were deferred. | Ihtisham | **Pending Verification** |
+| **ISS-05** | Setup (Windows, Node 24) | `better-sqlite3` `11.10.0` fails to install (no prebuilt binary). Installing `^12.2.0` in `apps/api` fixed it locally; not committed. | Sauban, Mah Gul | **Open** |
 
 ### How Developers Report New Errors or Blockers
 Add a row to the table above (or open a GitHub Issue referencing the User Story ID) with:
@@ -153,4 +154,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed instructions.
 |---|---|---|---|---|---|---|
 | `2026-12-13` | Muhammad Ihtisham | Team B | `main` (`55db0b6`, `9bb70b8`) | Created GitHub repository, initial `README.md`, and `backend/`, `docs/`, `frontend/` placeholders. | Integrate QA & E2E verification once stories land. | None |
 | `2026-12-25` | Sauban Ahmad | Team B | PR #1 (`957f392` ← `561d4b3`) | Merged monorepo scaffold (`apps/web`, `apps/api`, `packages/shared`), SQLite `database/` package, 40 cover assets, CI workflow, and docs into `main`. | Implement `US-02`, `US-04`, `US-05`, `US-08`, and `US-11` backend endpoints. | `D05` `inStock` ratification; `D01` missing metadata |
+| `2026-12-25` | Mah Gul Khan | Team A | `web-pages` (not yet pushed) | Catalogue grid, book details, cart panel, About, Contact, 404 and loading pages, meta tags, client card colours, mobile layout. Typecheck, lint, 1 existing web test and build passed on a test copy. | Minor changes, component tests, push and open PR | `ISS-05`; `501` endpoints (`ISS-01`) |
 | `YYYY-MM-DD` | *(Developer Name)* | *(A/B)* | *(branch / PR)* | *(Link actual commit/PR and test result)* | *(Next task)* | *(None / Dependency ID)* |

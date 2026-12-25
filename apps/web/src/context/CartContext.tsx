@@ -1,21 +1,73 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { CartItemInput } from '@the-providers/shared';
+
+const STORAGE_KEY = 'providers-cart';
+const MAX_QUANTITY = 99;
 
 interface CartContextValue {
   items: CartItemInput[];
+  totalCount: number;
+  addedCount: number;
   isDrawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
-  /** TODO(US-06, US-07, US-08 – Ahmad): Implement addItem, updateQuantity, removeItem, and POST /api/cart/summary sync. */
-  totalCount: number;
+  addItem: (bookId: string) => void;
+  updateQuantity: (bookId: string, quantity: number) => void;
+  removeItem: (bookId: string) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+// Only { bookId, quantity } is stored, never customer details
+function loadItems(): CartItemInput[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+    if (!Array.isArray(saved)) return [];
+    return (saved as CartItemInput[]).filter(
+      (item) => typeof item?.bookId === 'string' && item.quantity >= 1
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  // Note: Per SRS §4, only { bookId, quantity } may be stored in browser storage — never customer PII.
-  const [items] = useState<CartItemInput[]>([]);
+  const [items, setItems] = useState<CartItemInput[]>(loadItems);
+  const [addedCount, setAddedCount] = useState(0);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // storage can be blocked; the cart still works until the page closes
+    }
+  }, [items]);
+
+  function updateQuantity(bookId: string, quantity: number) {
+    const safe = Math.min(Math.max(quantity, 1), MAX_QUANTITY);
+    setItems((current) =>
+      current.map((item) => (item.bookId === bookId ? { bookId, quantity: safe } : item))
+    );
+  }
+
+  function addItem(bookId: string) {
+    setAddedCount((count) => count + 1);
+    setItems((current) => {
+      if (!current.some((item) => item.bookId === bookId)) {
+        return [...current, { bookId, quantity: 1 }];
+      }
+      return current.map((item) =>
+        item.bookId === bookId
+          ? { bookId, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
+          : item
+      );
+    });
+  }
+
+  function removeItem(bookId: string) {
+    setItems((current) => current.filter((item) => item.bookId !== bookId));
+  }
 
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -23,10 +75,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider
       value={{
         items,
+        totalCount,
+        addedCount,
         isDrawerOpen,
         openDrawer: () => setIsDrawerOpen(true),
         closeDrawer: () => setIsDrawerOpen(false),
-        totalCount,
+        addItem,
+        updateQuantity,
+        removeItem,
       }}
     >
       {children}

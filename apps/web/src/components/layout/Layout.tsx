@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
-import { CartDrawerPlaceholder } from '../../features/cart/CartDrawerPlaceholder';
+import { CartNotice } from '../../features/cart/CartNotice';
+import { CartDrawer } from '../../features/cart/CartDrawer';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { totalCount, openDrawer } = useCart();
@@ -21,6 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <NavLink to="/" end>
               Catalogue
             </NavLink>
+            <NavLink to="/about">About</NavLink>
             <NavLink to="/contact">Contact</NavLink>
             <button type="button" className="cart-btn" onClick={openDrawer}>
               Cart ({totalCount})
@@ -33,13 +35,15 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
+      <CartNotice />
+
       <footer className="site-footer">
         <div className="wrap">
           The Providers – Book Ordering Website · Lahore, Pakistan · Development Foundation
         </div>
       </footer>
 
-      <CartDrawerPlaceholder />
+      <CartDrawer />
     </>
   );
 }
