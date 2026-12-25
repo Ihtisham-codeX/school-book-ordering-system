@@ -6,32 +6,30 @@
 
 **The Providers** is a mobile-first school book catalogue and WhatsApp order-preparation website built for a local book distributor in Lahore, Pakistan (UET Lahore Software Project Management course, Fall 2026).
 
-Instead of exchanging unstructured chat messages, customers (parents, students, and teachers) browse school books by publisher, class/grade, and category, manage a shopping cart, enter their delivery details, and generate a structured prefilled **WhatsApp** (`wa.me`) order message sent directly to The Providers' staff.
+Instead of exchanging unstructured chat messages, customers (parents, students, and teachers) browse school books by publisher, class/grade, and category, manage a shopping cart, enter their delivery details, and generate a structured prefilled **WhatsApp** (`wa.me`) order message. Customers review the message and press Send in WhatsApp.
 
 ## Project Status & Development Coordination
 
 - **Requirements & Architecture:** Documented in `docs/architecture/` and `docs/architecture/openapi.yaml`.
 - **Database Design & Validation:** Standalone SQLite 3 schema, 74 seeded priced books, and query validation completed in `database/`.
 - **Application Foundation:** Merged to `main` (`957f392`) as an npm-workspaces TypeScript monorepo (`apps/web`, `apps/api`, `packages/shared`) with live SQLite health check and basic catalogue retrieval.
-- **Frontend (on `web-pages`, not yet merged):** Catalogue, book details, cart, About, Contact, 404 and loading pages built. See [Frontend Progress](#frontend-progress).
-- **In Progress:** Full user story implementation (`US-01`–`US-14`), end-to-end QA verification, and production HTTPS deployment. **Not yet production-ready.**
+- **Remaining work** includes the dedicated book detail endpoint, end-to-end QA and production HTTPS deployment.
+
+### Using the storefront
+
+1. Search by part of a title. Combine publisher, class and category, then sort by price or title in either direction. The URL keeps these choices through book details. **Clear all filters** restores the full catalogue.
+2. Add books and open **Cart**. The API checks current SQLite prices. Remove any unavailable books before continuing.
+3. Enter a full name, phone number and delivery address. Choose **Order on WhatsApp**. If the browser blocks the new tab, follow the link in the cart. For long orders, copy the message and paste it into the linked chat.
+4. Review the order and press **Send**. Staff confirm availability, charges and advance payment in WhatsApp. The floating WhatsApp link starts a separate enquiry without including the cart or customer details.
+
+Set `STORE_WHATSAPP` to the store’s international number (8–15 digits, no plus sign or spaces). The website saves only book IDs and quantities. Closing the cart clears delivery details. WhatsApp links may appear in browser history, and copying a message places it on the device clipboard.
+
+Run `npm run build -w @the-providers/shared` before `npm test` on a fresh checkout. See [test coverage](docs/architecture/09_TESTING_STRATEGY.md) and [the order flow](docs/architecture/07_CART_AND_WHATSAPP_FLOW.md).
 
 ### Development Coordination
 
 > **[PROJECT_STATUS.md](PROJECT_STATUS.md) is the single shared coordination tracker for all team members.**  
 > Check it before starting work to view verified build/test status, individual story ownership, shared contract changes, known issues, technical dependencies (`D01`–`D10`), and daily developer updates.
-
-## Frontend Progress
-
-Available on the `web-pages` branch, pending review and merge into `main`:
-
-- **Catalogue and book details:** book grid and detail page, both with Add to cart.
-- **Cart:** slide-out panel to add, update and remove books, with a saved cart and an advance payment notice.
-- **Pages:** About, Contact, 404 and loading pages.
-- **Design:** updated colours, hover effects, footer position and mobile layout.
-- **Metadata:** updated meta tags and loading text.
-
-Component tests for the new features are still pending. The customer order form and WhatsApp ordering are not yet built.
 
 ## Technology Stack
 
@@ -137,7 +135,7 @@ npm run dev
 | `npm run lint` | Run ESLint across repository |
 | `npm run format` / `format:check` | Format or verify formatting with Prettier |
 | `npm run test` | Run Vitest unit, component, and Supertest API suites |
-| `npm run test:e2e` | Run Playwright end-to-end tests |
+| `npm run test:e2e` | Run desktop and mobile Playwright checks against the running app (default `http://localhost:5173`). Set `PLAYWRIGHT_CHANNEL=chrome` for installed Chrome or use Playwright Chromium. |
 | `npm run db:init` / `db:seed` | Initialize or seed SQLite database |
 
 ## API Documentation
@@ -187,7 +185,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full details.
 
 ## Known Issues & Pending Decisions
 
-1. **Incomplete Business Endpoints:** `/api/books/filters`, `/api/books/:id`, `/api/cart/summary`, and `/api/orders/whatsapp` currently return `501` placeholders for Team B completion.
+1. **Book details** still use the catalogue response while `GET /api/books/:id` returns `501`.
 2. **`inStock` Discrepancy:** Legacy `Docs/api_contract.json` includes `inStock`, which conflicts with `BR-8` and is omitted from `packages/shared` and `openapi.yaml` pending team ratification.
 3. **Missing Client Metadata (`DATA_GAPS.md`):** Authors and ISBNs are absent from publisher lists (`Editorial Board` is a temporary placeholder), 34 books lack standalone cover images, and `میری پہچان اردو 5` lacks a confirmed PKR price.
 4. **Conditional Features Pending Confirmation:** Email ordering (`US-18`), Admin Panel (`US-19`), Chatbot (`US-20`), JazzCash/Easypaisa (`R09`), and Urdu localization remain excluded from V1 baseline.

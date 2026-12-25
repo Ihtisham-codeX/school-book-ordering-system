@@ -68,8 +68,8 @@ src/
 |---|---|---|---|
 | **URL Query State** | `q`, `publisher`, `class`, `category`, `sort` | Browser URL (`useSearchParams`) | Preserved when navigating to `/books/:id` and back (`TC-05-03`). |
 | **Server-Derived State** | Book list, filter options, book detail, authoritative cart line/grand totals | In-memory React state fetched from `/api/*` | Server is the single source of truth for prices (`R06`). |
-| **Shared Client Cart State** | `{ bookId: string; quantity: number }[]` | `CartContext` + `localStorage` (`tp_cart_v1`) | Persists cart items across page refresh; **contains zero PII**. |
-| **Transient Form State** | `name`, `phone`, `address` | Local `CustomerForm` `useState` only | **Never** saved to `localStorage`/`sessionStorage`; cleared on drawer close or tab close (SRS §4 Privacy). |
+| **Shared Client Cart State** | `{ bookId: string; quantity: number }[]` | `CartContext` + `localStorage` (`providers-cart`) | Persists cart items across page refresh; **contains zero PII**. |
+| **Transient Form State** | `name`, `phone`, `address` | Mounted `CustomerForm` inputs and in-memory order response | **Never** saved to `localStorage`/`sessionStorage`; cleared on drawer close or tab close (SRS §4 Privacy). |
 
 ---
 

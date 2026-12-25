@@ -1,43 +1,58 @@
 import { useEffect, useState } from 'react';
 import type { ContactConfig } from '@the-providers/shared';
+import { LoadingPage } from '../../components/common/LoadingPage';
 import { apiClient } from '../../services/apiClient';
 
-/**
- * Contact & Quick WhatsApp Enquiry boundary.
- * TODO(US-13, US-14 – Team A): Style full contact section & floating WhatsApp enquiry button.
- */
-export function ContactPage() {
+export function useContactConfig() {
   const [contact, setContact] = useState<ContactConfig | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     apiClient
       .getContactConfig()
       .then(setContact)
-      .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : 'Unable to load contact details')
-      );
+      .catch(() => setFailed(true));
   }, []);
 
+  return { contact, failed };
+}
+
+function renderContactList(contact: ContactConfig) {
   return (
-    <section className="scaffold-banner" aria-labelledby="contact-heading">
-      <h1 id="contact-heading">Contact The Providers (US-13 / US-14)</h1>
-      {error && (
-        <div className="error-box" role="alert">
-          {error}
-        </div>
+    <dl>
+      <dt>WhatsApp</dt>
+      <dd>
+        <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer">
+          +{contact.whatsapp}
+        </a>
+      </dd>
+      <dt>Phone</dt>
+      <dd>
+        <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a>
+      </dd>
+      <dt>Email</dt>
+      <dd>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      </dd>
+      <dt>City</dt>
+      <dd>{contact.city}</dd>
+    </dl>
+  );
+}
+
+export function ContactPage() {
+  const { contact, failed } = useContactConfig();
+
+  return (
+    <section className="info-page">
+      <h1>Contact us</h1>
+      {failed && (
+        <p className="error-box" role="alert">
+          We couldn’t load the contact details. Refresh the page to try again.
+        </p>
       )}
-      {contact ? (
-        <ul>
-          <li>Store: {contact.storeName}</li>
-          <li>City: {contact.city}</li>
-          <li>Phone: {contact.phone}</li>
-          <li>WhatsApp: +{contact.whatsapp}</li>
-          <li>Email: {contact.email}</li>
-        </ul>
-      ) : (
-        !error && <p>Loading store contact configuration...</p>
-      )}
+      {!failed && !contact && <LoadingPage message="Loading contact details…" />}
+      {contact && renderContactList(contact)}
     </section>
   );
 }

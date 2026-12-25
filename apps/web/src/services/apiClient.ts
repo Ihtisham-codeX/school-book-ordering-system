@@ -1,4 +1,13 @@
-import type { BooksResponse, ContactConfig, HealthResponse } from '@the-providers/shared';
+import type {
+  BooksResponse,
+  FilterOptionsResponse,
+  WhatsAppOrderRequest,
+  WhatsAppOrderResponse,
+  CartItemInput,
+  CartSummaryResponse,
+  ContactConfig,
+  HealthResponse,
+} from '@the-providers/shared';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
@@ -24,6 +33,17 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const apiClient = {
   getHealth: () => fetchJson<HealthResponse>('/health'),
-  getBooks: () => fetchJson<BooksResponse>('/books'),
+  getBooks: (search = '') => fetchJson<BooksResponse>('/books' + search),
+  getFilters: () => fetchJson<FilterOptionsResponse>('/books/filters'),
+  summarize: (items: CartItemInput[]) =>
+    fetchJson<CartSummaryResponse>('/cart/summary', {
+      method: 'POST',
+      body: JSON.stringify({ items }),
+    }),
+  prepareOrder: (order: WhatsAppOrderRequest) =>
+    fetchJson<WhatsAppOrderResponse>('/orders/whatsapp', {
+      method: 'POST',
+      body: JSON.stringify(order),
+    }),
   getContactConfig: () => fetchJson<ContactConfig>('/config/contact'),
 };

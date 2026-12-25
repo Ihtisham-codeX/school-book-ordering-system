@@ -18,7 +18,11 @@ const EnvSchema = z.object({
   DATABASE_PATH: z.string().trim().min(1).default('./database/theproviders.db'),
   CORS_ORIGIN: z.string().trim().default('http://localhost:5173'),
   STORE_NAME: z.string().trim().min(1).default('The Providers'),
-  STORE_WHATSAPP: z.string().trim().min(8).default('923324142051'),
+  STORE_WHATSAPP: z
+    .string()
+    .trim()
+    .regex(/^[1-9]\d{7,14}$/)
+    .default('923324142051'),
   STORE_PHONE: z.string().trim().min(7).default('0300-4286327'),
   STORE_EMAIL: z.string().email().default('theproviderbooks@gmail.com'),
   STORE_CITY: z.string().trim().min(1).default('Lahore'),

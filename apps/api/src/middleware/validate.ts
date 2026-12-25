@@ -28,6 +28,7 @@ export function validateQuery(schema: ZodTypeAny) {
       res.status(400).json(payload);
       return;
     }
+    res.locals.query = result.data;
     next();
   };
 }

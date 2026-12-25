@@ -7,7 +7,7 @@ import { createApp } from '../src/app.js';
 import { createDatabaseConnection } from '../src/database/connection.js';
 import { initializeAndSeedDatabase } from '../src/database/seed.js';
 
-describe('@the-providers/api scaffold & database integration', () => {
+describe('@the-providers/api catalogue & database integration', () => {
   let tmpDir: string;
   let dbPath: string;
   let db: ReturnType<typeof createDatabaseConnection>;
@@ -54,11 +54,80 @@ describe('@the-providers/api scaffold & database integration', () => {
     expect(res.body.city).toBe('Lahore');
   });
 
-  it('returns 501 for scaffolded pending endpoints and 400 on invalid cart body', async () => {
-    const filtersRes = await request(app).get('/api/books/filters');
-    expect(filtersRes.status).toBe(501);
+  it('combines literal title searches with all filters and honours sort options', async () => {
+    const { body: options } = await request(app).get('/api/books/filters').expect(200);
+    const {
+      body: { books },
+    } = await request(app).get('/api/books');
+    const first = books[0];
+    expect(options.publishers).toContain(first.publisher);
+    expect(options.classes).toContain(first.class);
+    expect(options.categories).toContain(first.category);
+    const { body } = await request(app)
+      .get('/api/books')
+      .query({
+        q: ' ' + first.title.toUpperCase().slice(0, 5) + ' ',
+        publisher: first.publisher,
+        class: first.class,
+        category: first.category,
+      })
+      .expect(200);
+    expect(body.books).toContainEqual(first);
+    expect((await request(app).get('/api/books?q=%25')).body.count).toBe(0);
+    await request(app).get('/api/books?sort=invalid').expect(400);
+    for (const sort of ['price_asc', 'price_desc', 'title_asc', 'title_desc']) {
+      const result = await request(app).get('/api/books').query({ sort }).expect(200);
+      const values = result.body.books.map((b: { price: number; title: string }) =>
+        sort.startsWith('price') ? b.price : b.title.toLowerCase()
+      );
+      const sorted = [...values].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      expect(values).toEqual(sort.endsWith('desc') ? sorted.reverse() : sorted);
+    }
+  });
 
-    const badOrder = await request(app).post('/api/orders/whatsapp').send({ items: [] });
-    expect(badOrder.status).toBe(400);
+  it('recalculates cart and order amounts and encodes the message exactly once', async () => {
+    const {
+      body: {
+        books: [book],
+      },
+    } = await request(app).get('/api/books');
+    const items = [{ bookId: book.id, quantity: 2, unitPrice: 1 }];
+    const customer = {
+      name: 'Test Customer',
+      phone: '+92 300 1234567',
+      address: 'A & B #12, Lahore',
+    };
+    const summary = await request(app).post('/api/cart/summary').send({ items }).expect(200);
+    expect(summary.body.grandTotal).toBe(book.price * 2);
+    const { body } = await request(app)
+      .post('/api/orders/whatsapp')
+      .send({ items, customer })
+      .expect(200)
+      .expect('Cache-Control', 'no-store');
+    expect(body.grandTotal).toBe(book.price * 2);
+    const url = new URL(body.whatsappUrl);
+    expect(url.origin + url.pathname).toBe('https://wa.me/' + body.whatsappNumber);
+    expect(url.searchParams.get('text')).toBe(body.message);
+    for (const part of [
+      book.title,
+      customer.name,
+      customer.phone,
+      customer.address,
+      '2 x Rs ' + book.price,
+      'Grand total: Rs ' + book.price * 2,
+      'Advance payment',
+    ])
+      expect(body.message).toContain(part);
+    for (const invalid of [
+      { items: [] },
+      { items: [...items, ...items] },
+      { items: [{ bookId: 'unknown', quantity: 1 }] },
+      { items, customer: { ...customer, phone: 'invalid' } },
+    ]) {
+      await request(app)
+        .post('/api/orders/whatsapp')
+        .send({ customer, ...invalid })
+        .expect(400);
+    }
   });
 });

@@ -10,7 +10,7 @@
 |---|---|---|---|
 | Book catalogue (title, author, publisher, class, price, cover) | **Public** | Persisted in SQLite `books` | Read-only in V1 |
 | Store contact info (WhatsApp, phone, email, city) | **Public** | Env config (`GET /api/config/contact`) | Kept in one place |
-| Cart items (`bookId`, `quantity`) | **Transient / Client** | Browser `localStorage` (`tp_cart_v1`) | Zero PII |
+| Cart items (`bookId`, `quantity`) | **Transient / Client** | Browser `localStorage` (`providers-cart`) | Zero PII |
 | Customer `name`, `phone`, `address` | **Sensitive / Transient** | React component state + in-flight HTTPS `POST` only | **Never** written to DB, `localStorage`, or server logs |
 | Bank / mobile wallet numbers, card details | **Excluded** | **Not collected** | Shared only on WhatsApp (`BR-2`, `BR-3`) |
 
