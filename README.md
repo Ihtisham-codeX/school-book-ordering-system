@@ -13,12 +13,25 @@ Instead of exchanging unstructured chat messages, customers (parents, students, 
 - **Requirements & Architecture:** Documented in `docs/architecture/` and `docs/architecture/openapi.yaml`.
 - **Database Design & Validation:** Standalone SQLite 3 schema, 74 seeded priced books, and query validation completed in `database/`.
 - **Application Foundation:** Merged to `main` (`957f392`) as an npm-workspaces TypeScript monorepo (`apps/web`, `apps/api`, `packages/shared`) with live SQLite health check and basic catalogue retrieval.
+- **Frontend (on `web-pages`, not yet merged):** Catalogue, book details, cart, About, Contact, 404 and loading pages built. See [Frontend Progress](#frontend-progress).
 - **In Progress:** Full user story implementation (`US-01`–`US-14`), end-to-end QA verification, and production HTTPS deployment. **Not yet production-ready.**
 
 ### Development Coordination
 
 > **[PROJECT_STATUS.md](PROJECT_STATUS.md) is the single shared coordination tracker for all team members.**  
 > Check it before starting work to view verified build/test status, individual story ownership, shared contract changes, known issues, technical dependencies (`D01`–`D10`), and daily developer updates.
+
+## Frontend Progress
+
+Available on the `web-pages` branch, pending review and merge into `main`:
+
+- **Catalogue and book details:** book grid and detail page, both with Add to cart.
+- **Cart:** slide-out panel to add, update and remove books, with a saved cart and an advance payment notice.
+- **Pages:** About, Contact, 404 and loading pages.
+- **Design:** updated colours, hover effects, footer position and mobile layout.
+- **Metadata:** updated meta tags and loading text.
+
+Component tests for the new features are still pending. The customer order form and WhatsApp ordering are not yet built.
 
 ## Technology Stack
 
